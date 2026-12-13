@@ -1,7 +1,7 @@
 /* Geometry Dash Web - nucleo del backend (usato dal browser in modalita' locale e dal server condiviso) */
 function GDCore(env) {
   "use strict";
-  function emptyDb() { return { users: {}, session: null, progress: {}, levels: [], likes: {}, saves: {}, audio: {} }; }
+  function emptyDb() { return { users: {}, session: null, progress: {}, levels: [], likes: {}, saves: {}, comments: {}, audio: {} }; }
   var db;
   db = env.load() || emptyDb();
   var base = emptyDb(); Object.keys(base).forEach(function (k) { if (db[k] === undefined) db[k] = base[k]; });
@@ -85,6 +85,7 @@ function GDCore(env) {
   if (!db.rates) db.rates = {};
   if (!db.approved) db.approved = {};
   if (!db.saves) db.saves = {};
+  if (!db.comments) db.comments = {};
   function rating(l, u) {
     var votes = db.rates[l.id] || {}, counts = {}, k;
     DIFFS.forEach(function (d) { counts[d] = 0; });
@@ -256,12 +257,48 @@ function GDCore(env) {
       });
       return json(200, list);
     }
+    if ((m = /^\/levels\/([^/]+)\/comments(?:\/([^/]+))?$/.exec(path))) {
+      l = findLevel(m[1]);
+      if (!l) return err(404, "Livello non trovato");
+      var commentOwner = !!(u && l.user_id === u.user_id);
+      if (!l.published && !commentOwner) return err(404, "Livello non trovato");
+      var clist = db.comments[l.id] = db.comments[l.id] || [];
+      var commentPack = function () {
+        var rows = clist.slice().reverse().map(function (c) {
+          return { id: c.id, user_id: c.user_id, username: c.username, text: c.text, created_at: c.created_at, can_delete: !!(u && (c.user_id === u.user_id || commentOwner || isAdmin(u))) };
+        });
+        return json(200, { comments: rows, count: rows.length });
+      };
+      if (!m[2] && method === "GET") return commentPack();
+      if (!m[2] && method === "POST") {
+        if (!u) return err(401, "Accedi per commentare");
+        b = body(init);
+        var ctext = String(b.text || "").replace(/\s+/g, " ").trim();
+        if (!ctext) return err(422, "Scrivi un commento");
+        if (ctext.length > 300) return err(422, "Il commento è troppo lungo (massimo 300 caratteri)");
+        if (clist.length >= 500) return err(429, "Troppi commenti su questo livello");
+        clist.push({ id: rid(), user_id: u.user_id, username: u.username, text: ctext, created_at: new Date().toISOString() });
+        save();
+        return commentPack();
+      }
+      if (m[2] && method === "DELETE") {
+        if (!u) return err(401, "Accedi per eliminare il commento");
+        var cdel = clist.filter(function (c) { return c.id === m[2]; })[0];
+        if (!cdel) return err(404, "Commento non trovato");
+        if (!(cdel.user_id === u.user_id || commentOwner || isAdmin(u))) return err(403, "Non consentito");
+        var cidx = clist.indexOf(cdel);
+        if (cidx >= 0) clist.splice(cidx, 1);
+        save();
+        return commentPack();
+      }
+      return err(404, "Not found");
+    }
     if ((m = /^\/levels\/([^/]+)(?:\/([a-z]+))?$/.exec(path))) {
       l = findLevel(m[1]);
       if (!l) return err(404, "Livello non trovato");
       var act = m[2], owner = !!(u && l.user_id === u.user_id);
       if (!act && method === "GET") return (owner || l.published) ? json(200, lv(l, u)) : err(404, "Livello non trovato");
-      if (!act && method === "DELETE") { if (!owner) return err(403, "Non consentito"); db.levels = db.levels.filter(function (x) { return x !== l; }); Object.keys(db.saves).forEach(function (uid) { if (db.saves[uid]) delete db.saves[uid][l.id]; }); save(); return new Response(null, { status: 204 }); }
+      if (!act && method === "DELETE") { if (!owner) return err(403, "Non consentito"); db.levels = db.levels.filter(function (x) { return x !== l; }); Object.keys(db.saves).forEach(function (uid) { if (db.saves[uid]) delete db.saves[uid][l.id]; }); delete db.comments[l.id]; save(); return new Response(null, { status: 204 }); }
       if (!act && method === "PUT") {
         if (!owner) return err(403, "Non consentito");
         b = body(init);

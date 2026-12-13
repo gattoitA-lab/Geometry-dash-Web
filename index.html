@@ -1516,6 +1516,168 @@ if (typeof module !== "undefined")
             catch (e) { }
         }
     };
+    window.__gdShowComments = function (level) {
+        if (!level || !level.id)
+            return;
+        var old = document.getElementById("gd-comments-modal");
+        if (old)
+            old.remove();
+        var it = true;
+        try {
+            it = localStorage.getItem("gd_lang") !== "en";
+        }
+        catch (e) { }
+        var tx = function (a, b) { return it ? a : b; };
+        var overlay = document.createElement("div");
+        overlay.id = "gd-comments-modal";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(3,7,14,.78);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;font-family:sans-serif";
+        var panel = document.createElement("div");
+        panel.style.cssText = "width:100%;max-width:540px;max-height:84vh;display:flex;flex-direction:column;background:#0f1724;border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.55);overflow:hidden;color:#fff";
+        var head = document.createElement("div");
+        head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.1)";
+        var title = document.createElement("div");
+        title.style.cssText = "min-width:0;font-weight:700;font-size:17px;line-height:1.3";
+        title.textContent = tx("Commenti", "Comments") + " · " + String(level.name || tx("Livello", "Level"));
+        var close = document.createElement("button");
+        close.type = "button";
+        close.setAttribute("aria-label", tx("Chiudi", "Close"));
+        close.textContent = "×";
+        close.style.cssText = "flex:0 0 auto;border:0;background:rgba(255,255,255,.08);color:#fff;width:34px;height:34px;border-radius:10px;font-size:24px;line-height:1;cursor:pointer";
+        close.onclick = function () { closeModal(); };
+        head.appendChild(title);
+        head.appendChild(close);
+        var list = document.createElement("div");
+        list.style.cssText = "flex:1;overflow:auto;padding:0 16px;min-height:90px";
+        var status = document.createElement("p");
+        status.style.cssText = "color:rgba(255,255,255,.55);font-size:13px;padding:14px 0;margin:0";
+        status.textContent = tx("Caricamento…", "Loading…");
+        list.appendChild(status);
+        var form = document.createElement("form");
+        form.style.cssText = "display:none;gap:8px;padding:12px 16px 16px;border-top:1px solid rgba(255,255,255,.1)";
+        var input = document.createElement("textarea");
+        input.maxLength = 300;
+        input.rows = 2;
+        input.placeholder = tx("Scrivi un commento…", "Write a comment…");
+        input.style.cssText = "width:100%;box-sizing:border-box;resize:vertical;min-height:58px;background:#080f19;border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff;padding:9px 10px;font:14px/1.35 sans-serif;outline:none";
+        var send = document.createElement("button");
+        send.type = "submit";
+        send.textContent = tx("Invia", "Send");
+        send.style.cssText = "border:0;border-radius:10px;padding:9px 16px;background:#00f0ff;color:#001014;font-weight:800;font-size:14px;cursor:pointer";
+        var login = document.createElement("p");
+        login.style.cssText = "display:none;padding:12px 16px 16px;margin:0;color:rgba(255,255,255,.7);font-size:13px;border-top:1px solid rgba(255,255,255,.1)";
+        var loginLink = document.createElement("a");
+        loginLink.href = "#/login";
+        loginLink.textContent = tx("Accedi per commentare", "Log in to comment");
+        loginLink.style.cssText = "color:#00f0ff;font-weight:700;text-decoration:none";
+        loginLink.onclick = function () { closeModal(); };
+        login.appendChild(loginLink);
+        form.appendChild(input);
+        form.appendChild(send);
+        panel.appendChild(head);
+        panel.appendChild(list);
+        panel.appendChild(form);
+        panel.appendChild(login);
+        overlay.appendChild(panel);
+        var previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        document.body.appendChild(overlay);
+        var keyHandler = function (e) { if (e.key === "Escape") closeModal(); };
+        document.addEventListener("keydown", keyHandler);
+        overlay.onclick = function (e) { if (e.target === overlay) closeModal(); };
+        function closeModal() {
+            document.removeEventListener("keydown", keyHandler);
+            document.body.style.overflow = previousOverflow;
+            overlay.remove();
+        }
+        function api(path, opts) {
+            return fetch(path, opts).then(function (r) {
+                return r.json().catch(function () { return null; }).then(function (j) {
+                    if (!r.ok) {
+                        var e = new Error((j && j.detail) || ("Errore " + r.status));
+                        e.status = r.status;
+                        throw e;
+                    }
+                    return j;
+                });
+            });
+        }
+        function showError(e) {
+            status.textContent = (e && e.message) || tx("Errore del server", "Server error");
+            status.style.color = "#ff8aa0";
+        }
+        function render(data) {
+            var rows = (data && data.comments) || [];
+            title.textContent = tx("Commenti", "Comments") + " (" + rows.length + ") · " + String(level.name || tx("Livello", "Level"));
+            list.textContent = "";
+            status.style.color = "rgba(255,255,255,.55)";
+            if (!rows.length) {
+                status.textContent = tx("Nessun commento. Scrivi il primo.", "No comments yet. Write the first one.");
+                list.appendChild(status);
+                return;
+            }
+            rows.forEach(function (c) {
+                var row = document.createElement("div");
+                row.style.cssText = "padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)";
+                var meta = document.createElement("div");
+                meta.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap";
+                var who = document.createElement("strong");
+                who.style.cssText = "font-size:13px;color:#fff";
+                who.textContent = c.username || "?";
+                var when = document.createElement("span");
+                when.style.cssText = "font-size:11px;color:rgba(255,255,255,.4)";
+                try { when.textContent = new Date(c.created_at).toLocaleString(); } catch (e) { when.textContent = ""; }
+                meta.appendChild(who);
+                meta.appendChild(when);
+                if (c.can_delete) {
+                    var del = document.createElement("button");
+                    del.type = "button";
+                    del.textContent = tx("Elimina", "Delete");
+                    del.style.cssText = "margin-left:auto;border:0;background:none;color:#ff8aa0;font-size:11px;cursor:pointer;padding:2px 0";
+                    del.onclick = function () {
+                        if (!window.confirm(tx("Eliminare questo commento?", "Delete this comment?")))
+                            return;
+                        api("/api/levels/" + encodeURIComponent(level.id) + "/comments/" + encodeURIComponent(c.id), { method: "DELETE" }).then(render, showError);
+                    };
+                    meta.appendChild(del);
+                }
+                var text = document.createElement("p");
+                text.style.cssText = "margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45;color:rgba(255,255,255,.88)";
+                text.textContent = c.text || "";
+                row.appendChild(meta);
+                row.appendChild(text);
+                list.appendChild(row);
+            });
+        }
+        function load() {
+            api("/api/levels/" + encodeURIComponent(level.id) + "/comments").then(render).catch(showError);
+        }
+        api("/api/auth/me").then(function () {
+            form.style.display = "flex";
+            input.focus();
+        }, function (e) {
+            if (e && e.status === 401)
+                login.style.display = "block";
+        });
+        form.onsubmit = function (e) {
+            e.preventDefault();
+            var text = input.value.replace(/\s+/g, " ").trim();
+            if (!text)
+                return;
+            send.disabled = true;
+            api("/api/levels/" + encodeURIComponent(level.id) + "/comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text }) }).then(function (data) {
+                input.value = "";
+                send.disabled = false;
+                render(data);
+                input.focus();
+            }, function (err) {
+                send.disabled = false;
+                showError(err);
+            });
+        };
+        load();
+    };
     var showNote = function (msg, btn, fn) {
         var add = function () {
             if (!document.body || document.getElementById("gd-store-note"))
@@ -107125,6 +107287,18 @@ function Online() {
                                         fileName: _jsxFileName,
                                         lineNumber: 64,
                                         columnNumber: 15
+                                    }, _this),
+                                    _jsxDEV("button", {
+                                        onClick: function (e) { e.preventDefault(); e.stopPropagation(); if (window.__gdShowComments)
+                                            window.__gdShowComments(l); },
+                                        className: "flex items-center gap-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2 font-mono text-sm text-[#00f0ff] transition-transform duration-150 active:scale-90",
+                                        "data-testid": "online-level-comments-button",
+                                        title: lang === "it" ? "Commenti" : "Comments",
+                                        children: "💬"
+                                    }, "comments-".concat(l.id), false, {
+                                        fileName: _jsxFileName,
+                                        lineNumber: 64,
+                                        columnNumber: 14
                                     }, _this),
                                     _jsxDEV("button", {
                                         onClick: function () { return me.data ? like.mutate(l.id) : (0, __GD23__1.toast)(t("needLogin")); },
