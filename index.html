@@ -1592,7 +1592,24 @@ if (typeof module !== "undefined")
             if (tok)
                 headers["Authorization"] = "Bearer " + tok;
             var o = { method: init.method || "GET", headers: headers, body: init.body };
-            return NATIVE(SERVER + url, o).then(function (res) {
+            var method = String(o.method).toUpperCase();
+            var retryable = method === "GET" || /^\/api\/auth\/(login|register|me)(\?|$)/.test(url);
+            var tries = retryable ? 4 : 1;
+            var attempt = 0;
+            var retry = function (err) {
+                if (attempt + 1 >= tries)
+                    throw err;
+                attempt++;
+                return new Promise(function (resolve) { setTimeout(resolve, 250 * attempt); }).then(send);
+            };
+            var send = function () {
+                return NATIVE(SERVER + url, o).then(function (res) {
+                    if (res.status >= 500 && attempt + 1 < tries)
+                        return retry(new Error("server " + res.status));
+                    return res;
+                }, retry);
+            };
+            return send().then(function (res) {
                 if (/^\/api\/auth\/(login|register)/.test(url) && res.ok) {
                     return res.clone().json().then(function (j) { if (j && j.token)
                         lsSet("gd-token", j.token); return res; });
@@ -81750,6 +81767,81 @@ exports.OBJECTS = [
     Object.assign(d("gd_3995", "decor", "gd", 1, 1, "#249cf2", "GD object #3995", "Oggetto GD #3995"), { "colorable": true }),
     Object.assign(d("gd_3997", "decor", "gd", 1, 1, "#ef54f2", "GD object #3997", "Oggetto GD #3997"), { "colorable": true })
 ];
+exports.OBJECTS.push(
+    d("xb_brick", "solid", "extras", 1, 1, "#c96b4e", "Brick block", "Blocco mattone"),
+    Object.assign(d("xb_brick_gray", "solid", "extras", 1, 1, "#b9c0c9", "Grey brick", "Mattone grigio"), { tint: true, defaults: { color: "#b9c0c9" } }),
+    Object.assign(d("xb_wood", "solid", "extras", 1, 1, "#a86b3c", "Wood planks", "Assi di legno"), { tint: true, defaults: { color: "#a86b3c" } }),
+    Object.assign(d("xb_metal", "solid", "extras", 1, 1, "#8b96a3", "Metal plate", "Lamiera"), { tint: true, defaults: { color: "#8b96a3" } }),
+    d("xb_checker", "solid", "extras", 1, 1, "#e9edf2", "Checker tile", "Piastrella a scacchi"),
+    d("xb_moss", "solid", "extras", 1, 1, "#6f7f62", "Mossy stone", "Pietra muschiata"),
+    d("xb_sand", "solid", "extras", 1, 1, "#d8b36b", "Sandstone", "Arenaria"),
+    d("xb_ice", "solid", "extras", 1, 1, "#9fe8ff", "Ice block", "Blocco di ghiaccio"),
+    d("xb_lava", "solid", "extras", 1, 1, "#2b1a1a", "Lava rock", "Roccia lavica"),
+    d("xb_obsidian", "solid", "extras", 1, 1, "#1b1424", "Obsidian", "Ossidiana"),
+    d("xb_crate", "solid", "extras", 1, 1, "#a8703d", "Crate", "Cassa"),
+    d("xb_barrel", "solid", "extras", 1, 1, "#8b5a2b", "Barrel", "Barile"),
+    d("xb_pipe", "solid", "extras", 1, 1, "#2f8f9d", "Pipe block", "Tubo"),
+    d("xb_grate", "solid", "extras", 1, 1, "#3b4552", "Grate", "Griglia"),
+    d("xb_circuit", "solid", "extras", 1, 1, "#123f2a", "Circuit", "Circuito"),
+    d("xb_warning", "solid", "extras", 1, 1, "#f2c200", "Warning stripes", "Strisce di avviso"),
+    Object.assign(d("xb_marble", "solid", "extras", 1, 1, "#e8e6e1", "Marble", "Marmo"), { tint: true, defaults: { color: "#e8e6e1" } }),
+    d("xb_roof", "solid", "extras", 1, 1, "#a43a32", "Roof tiles", "Tegole"),
+    d("xb_concrete", "solid", "extras", 1, 1, "#8c8f92", "Concrete", "Cemento"),
+    d("xb_gold", "solid", "extras", 1, 1, "#e0a91b", "Gold block", "Blocco d'oro"),
+    d("xb_crystal", "solid", "extras", 1, 1, "#7a4dff", "Crystal block", "Blocco di cristallo"),
+    d("xb_rainbow", "solid", "extras", 1, 1, "#ff4d6d", "Rainbow block", "Blocco arcobaleno"),
+    d("xb_bubble", "solid", "extras", 1, 1, "#79dfff", "Bubble block", "Blocco bolle"),
+    d("xb_hex", "solid", "extras", 1, 1, "#5f6b7a", "Hex plate", "Piastra esagonale"),
+    d("xb_neon", "solid", "extras", 1, 1, "#0f1b2e", "Neon grid", "Griglia neon"),
+    d("xb_glass", "glass", "extras", 1, 1, "#9fe8ff", "Glass panel", "Pannello di vetro"),
+    Object.assign(d("xd_wall_brick", "decor", "extras", 1, 1, "#3f3430", "Wall: brick", "Muro: mattoni"), { colorable: true, defaults: { color: "#3f3430" } }),
+    Object.assign(d("xd_wall_wood", "decor", "extras", 1, 1, "#4a3524", "Wall: wood", "Muro: legno"), { colorable: true, defaults: { color: "#4a3524" } }),
+    Object.assign(d("xd_wall_metal", "decor", "extras", 1, 1, "#39424e", "Wall: metal", "Muro: metallo"), { colorable: true, defaults: { color: "#39424e" } }),
+    Object.assign(d("xd_wall_stone", "decor", "extras", 1, 1, "#4b4f56", "Wall: stone", "Muro: pietra"), { colorable: true, defaults: { color: "#4b4f56" } }),
+    Object.assign(d("xd_wall_grid", "decor", "extras", 1, 1, "#26364c", "Wall: grid", "Muro: griglia"), { colorable: true, defaults: { color: "#26364c" } }),
+    Object.assign(d("xd_wall_stars", "decor", "extras", 1, 1, "#18243d", "Wall: stars", "Muro: stelle"), { colorable: true, defaults: { color: "#18243d" } }),
+    Object.assign(d("xd_wall_leaves", "decor", "extras", 1, 1, "#1d3324", "Wall: leaves", "Muro: foglie"), { colorable: true, defaults: { color: "#1d3324" } }),
+    Object.assign(d("xd_wall_clouds", "decor", "extras", 1, 1, "#2b3f5c", "Wall: clouds", "Muro: nuvole"), { colorable: true, defaults: { color: "#2b3f5c" } }),
+    Object.assign(d("xd_tree", "decor", "extras", 2, 2, "#3fbf58", "Tree", "Albero"), { colorable: true, defaults: { color: "#3fbf58" } }),
+    Object.assign(d("xd_bush", "decor", "extras", 1, 1, "#4fbf5f", "Bush", "Cespuglio"), { colorable: true, defaults: { color: "#4fbf5f" } }),
+    Object.assign(d("xd_flower", "decor", "extras", 1, 1, "#ff5ca8", "Flower", "Fiore"), { colorable: true, defaults: { color: "#ff5ca8" } }),
+    Object.assign(d("xd_mushroom", "decor", "extras", 1, 1, "#e24b4b", "Mushroom", "Fungo"), { colorable: true, defaults: { color: "#e24b4b" } }),
+    Object.assign(d("xd_rock", "decor", "extras", 1, 1, "#87909b", "Rock", "Roccia"), { colorable: true, defaults: { color: "#87909b" } }),
+    Object.assign(d("xd_crystal_cluster", "decor", "extras", 1, 1, "#8b5cf6", "Crystal cluster", "Grappolo di cristalli"), { colorable: true, defaults: { color: "#8b5cf6" } }),
+    Object.assign(d("xd_lantern", "decor", "extras", 1, 1, "#ffd34d", "Lantern", "Lanterna"), { colorable: true, defaults: { color: "#ffd34d" } }),
+    Object.assign(d("xd_streetlamp", "decor", "extras", 1, 2, "#6d7683", "Street lamp", "Lampione"), { colorable: true, defaults: { color: "#6d7683" } }),
+    Object.assign(d("xd_torch", "decor", "extras", 1, 1, "#ff8a22", "Torch", "Torcia"), { colorable: true, defaults: { color: "#ff8a22" } }),
+    Object.assign(d("xd_signpost", "decor", "extras", 1, 1, "#d7a85c", "Signpost", "Cartello"), { colorable: true, defaults: { color: "#d7a85c" } }),
+    Object.assign(d("xd_billboard", "decor", "extras", 2, 1, "#28b7d8", "Billboard", "Cartellone"), { colorable: true, defaults: { color: "#28b7d8" } }),
+    Object.assign(d("xd_gear", "decor", "extras", 2, 2, "#9fa8b8", "Big gear", "Ingranaggio grande"), { colorable: true, defaults: { color: "#9fa8b8" } }),
+    Object.assign(d("xd_antenna", "decor", "extras", 1, 2, "#8d98a8", "Antenna", "Antenna"), { colorable: true, defaults: { color: "#8d98a8" } }),
+    Object.assign(d("xd_pipe_elbow", "decor", "extras", 1, 1, "#4aa6b3", "Pipe elbow", "Gomito del tubo"), { colorable: true, defaults: { color: "#4aa6b3" } }),
+    Object.assign(d("xd_cloud", "decor", "extras", 2, 1, "#f2f6ff", "Fluffy cloud", "Nuvola soffice"), { colorable: true, defaults: { color: "#f2f6ff" } }),
+    Object.assign(d("xd_star", "decor", "extras", 1, 1, "#ffd84a", "Big star", "Stella grande"), { colorable: true, defaults: { color: "#ffd84a" } }),
+    Object.assign(d("xd_arrow", "decor", "extras", 1, 1, "#4dd6ff", "Big arrow", "Freccia grande"), { colorable: true, defaults: { color: "#4dd6ff" } }),
+    Object.assign(d("xd_ladder", "decor", "extras", 1, 2, "#c99a52", "Ladder", "Scala"), { colorable: true, defaults: { color: "#c99a52" } }),
+    Object.assign(d("xd_fence", "decor", "extras", 2, 1, "#c7a46a", "Fence", "Recinto"), { colorable: true, defaults: { color: "#c7a46a" } }),
+    Object.assign(d("xd_web", "decor", "extras", 1, 1, "#d7e2ee", "Spider web", "Ragnatela"), { colorable: true, defaults: { color: "#d7e2ee" } }),
+    Object.assign(d("xd_banner", "decor", "extras", 1, 2, "#e03b5a", "Banner", "Stendardo"), { colorable: true, defaults: { color: "#e03b5a" } }),
+    Object.assign(d("xd_target", "decor", "extras", 1, 1, "#ef4444", "Target", "Bersaglio"), { colorable: true, defaults: { color: "#ef4444" } }),
+    Object.assign(d("xd_coins", "decor", "extras", 1, 1, "#ffd24a", "Coin stack", "Pila di monete"), { colorable: true, defaults: { color: "#ffd24a" } }),
+    Object.assign(d("xd_toolbox", "decor", "extras", 1, 1, "#e34d4d", "Toolbox", "Cassetta attrezzi"), { colorable: true, defaults: { color: "#e34d4d" } }),
+    Object.assign(d("xd_cone", "decor", "extras", 1, 1, "#ff7a1a", "Traffic cone", "Cono stradale"), { colorable: true, defaults: { color: "#ff7a1a" } }),
+    Object.assign(d("xd_barrier", "decor", "extras", 2, 1, "#ff7a1a", "Road barrier", "Barriera stradale"), { colorable: true, defaults: { color: "#ff7a1a" } }),
+    Object.assign(d("xd_dish", "decor", "extras", 1, 1, "#aab6c8", "Satellite dish", "Parabola"), { colorable: true, defaults: { color: "#aab6c8" } }),
+    Object.assign(d("xd_vending", "decor", "extras", 1, 2, "#d63c58", "Vending machine", "Distributore"), { colorable: true, defaults: { color: "#d63c58" } }),
+    Object.assign(d("xd_arcade", "decor", "extras", 1, 2, "#7b4dff", "Arcade cabinet", "Cabinato arcade"), { colorable: true, defaults: { color: "#7b4dff" } }),
+    Object.assign(d("xd_trophy", "decor", "extras", 1, 1, "#ffd24a", "Trophy", "Trofeo"), { colorable: true, defaults: { color: "#ffd24a" } }),
+    Object.assign(d("xd_flag", "decor", "extras", 1, 1, "#38d66b", "Flag", "Bandiera"), { colorable: true, defaults: { color: "#38d66b" } }),
+    Object.assign(d("xd_campfire", "decor", "extras", 1, 1, "#ff8a22", "Campfire", "Falò"), { colorable: true, defaults: { color: "#ff8a22" } }),
+    Object.assign(d("xd_spotlight", "decor", "extras", 1, 1, "#ffe27a", "Spotlight", "Faro"), { colorable: true, defaults: { color: "#ffe27a" } }),
+    Object.assign(d("xd_speaker", "decor", "extras", 1, 1, "#3b4552", "Speaker", "Diffusore"), { colorable: true, defaults: { color: "#3b4552" } }),
+    Object.assign(d("xd_discoball", "decor", "extras", 1, 1, "#d9e2ee", "Disco ball", "Palla disco"), { colorable: true, defaults: { color: "#d9e2ee" } }),
+    Object.assign(d("xd_present", "decor", "extras", 1, 1, "#e34d8c", "Present", "Regalo"), { colorable: true, defaults: { color: "#e34d8c" } }),
+    Object.assign(d("xd_broken_pillar", "decor", "extras", 1, 2, "#b9b2a5", "Broken pillar", "Colonna rotta"), { colorable: true, defaults: { color: "#b9b2a5" } }),
+    Object.assign(d("xd_caution", "decor", "extras", 1, 1, "#f2c200", "Caution sign", "Segnale di avviso"), { colorable: true, defaults: { color: "#f2c200" } }),
+    Object.assign(d("xd_arrow_sign", "decor", "extras", 1, 1, "#2f7fe0", "Arrow sign", "Segnale freccia"), { colorable: true, defaults: { color: "#2f7fe0" } })
+);
 exports.DEF = Object.fromEntries(exports.OBJECTS.map(function (o) { return [o.id, o]; }));
 exports.CATS = [
     "blocks",
@@ -81764,7 +81856,8 @@ exports.CATS = [
     "groups",
     "gd",
     "fx",
-    "items"
+    "items",
+    "extras"
 ];
 exports.SPEEDS = [
     8.37,
@@ -82177,6 +82270,601 @@ function spriteOf(ctx, o, def, u, W, H) {
     map.set(key, cnv);
     return cnv;
 }
+function gdeExtraBlock(ctx, t, L, B, w, h, u, lw, defColor, userColor) {
+    var style = t.slice(3);
+    var tinted = { brick_gray: 1, wood: 1, metal: 1, marble: 1 };
+    var base = tinted[style] ? (userColor || defColor) : defColor;
+    var x0 = L, y0 = B - h, ww = w, hh = h;
+    var edge = shade(base, 1.5), dark = shade(base, .55);
+    var r = Math.min(u * .09, ww * .16, hh * .16);
+    var g = ctx.createLinearGradient(0, y0, 0, B);
+    g.addColorStop(0, shade(base, 1.3));
+    g.addColorStop(.55, base);
+    g.addColorStop(1, shade(base, .55));
+    ctx.save();
+    rrect(ctx, x0, y0, ww, hh, r);
+    ctx.fillStyle = style === "glass" ? "rgba(180,235,255,.18)" : g;
+    ctx.fill();
+    ctx.clip();
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    var px = function (a, b, c, d, col) { if (col) ctx.fillStyle = col; ctx.fillRect(x0 + a * ww, y0 + b * hh, c * ww, d * hh); };
+    var ln = function (x1, y1, x2, y2, col, wd) { ctx.strokeStyle = col; ctx.lineWidth = wd || Math.max(1, u * .04); ctx.beginPath(); ctx.moveTo(x0 + x1 * ww, y0 + y1 * hh); ctx.lineTo(x0 + x2 * ww, y0 + y2 * hh); ctx.stroke(); };
+    var circle = function (cx2, cy2, rr, fill) { ctx.beginPath(); ctx.arc(cx2, cy2, rr, 0, Math.PI * 2, false); ctx.fillStyle = fill; ctx.fill(); };
+    if (style === "brick" || style === "brick_gray") {
+        for (var br = 0; br < 4; br++) {
+            var by = br / 4;
+            ln(0, by, 1, by, shade(base, 1.65), Math.max(1, u * .055));
+            for (var bc = 0; bc < 2; bc++) {
+                var bx = (br % 2 ? .5 : 0) + bc * .5;
+                if (bx > 0 && bx < 1) ln(bx, by, bx, by + .25, shade(base, 1.65), Math.max(1, u * .05));
+            }
+        }
+        for (var bh = 0; bh < 4; bh++) px((bh % 2 ? .08 : .58), bh * .25 + .05, .3, .025, "rgba(255,255,255,.18)");
+    } else if (style === "wood") {
+        for (var wi = 1; wi < 3; wi++) ln(wi / 3, 0, wi / 3, 1, dark, Math.max(1, u * .05));
+        for (var wk = 0; wk < 3; wk++) {
+            ctx.strokeStyle = "rgba(70,38,16,.35)";
+            ctx.lineWidth = Math.max(1, u * .025);
+            ctx.beginPath();
+            ctx.moveTo(x0 + (wk + .12) * ww / 3, y0 + .18 * hh);
+            ctx.bezierCurveTo(x0 + (wk + .28) * ww / 3, y0 + .38 * hh, x0 + (wk + .1) * ww / 3, y0 + .64 * hh, x0 + (wk + .24) * ww / 3, y0 + .84 * hh);
+            ctx.stroke();
+            circle(x0 + (wk + .55) * ww / 3, y0 + (wk % 2 ? .34 : .68) * hh, u * .045, "rgba(70,38,16,.35)");
+        }
+    } else if (style === "metal") {
+        ctx.strokeStyle = shade(base, 1.45);
+        ctx.lineWidth = Math.max(1, u * .04);
+        ctx.strokeRect(x0 + u * .15, y0 + u * .15, ww - u * .3, hh - u * .3);
+        var mpts = [[.18, .18], [.82, .18], [.18, .82], [.82, .82]];
+        for (var mi = 0; mi < mpts.length; mi++) {
+            circle(x0 + mpts[mi][0] * ww, y0 + mpts[mi][1] * hh, u * .06, shade(base, 1.65));
+            circle(x0 + mpts[mi][0] * ww, y0 + mpts[mi][1] * hh, u * .028, shade(base, .72));
+        }
+        px(0, .5, 1, .02, "rgba(255,255,255,.16)");
+    } else if (style === "checker") {
+        for (var cy = 0; cy < 4; cy++) for (var cx = 0; cx < 4; cx++) if ((cx + cy) % 2) px(cx / 4, cy / 4, .25, .25, "rgba(20,24,32,.58)");
+        for (var ch = 0; ch < 4; ch++) px(ch / 4, 0, .25, .02, "rgba(255,255,255,.45)");
+    } else if (style === "moss") {
+        for (var mo = 0; mo < 4; mo++) {
+            ctx.strokeStyle = "rgba(30,38,28,.45)";
+            ctx.lineWidth = Math.max(1, u * .04);
+            ctx.beginPath();
+            ctx.moveTo(x0 + (mo % 2 ? .1 : .45) * ww, y0 + (.2 + mo * .18) * hh);
+            ctx.lineTo(x0 + (mo % 2 ? .42 : .72) * ww, y0 + (.28 + mo * .18) * hh);
+            ctx.stroke();
+        }
+        px(0, .62, .5, .38, "#527a38");
+        px(.55, 0, .45, .3, "#6b9846");
+        circle(x0 + .13 * ww, y0 + .86 * hh, u * .11, "#6b9846");
+        circle(x0 + .85 * ww, y0 + .16 * hh, u * .09, "#7cab52");
+    } else if (style === "sand") {
+        for (var si = 0; si < 5; si++) {
+            ctx.strokeStyle = "rgba(120,82,30,.3)";
+            ctx.lineWidth = Math.max(1, u * .025);
+            ctx.beginPath();
+            ctx.moveTo(x0 + .04 * ww, y0 + (.16 + si * .17) * hh);
+            ctx.quadraticCurveTo(x0 + .5 * ww, y0 + (.1 + si * .17) * hh, x0 + .96 * ww, y0 + (.16 + si * .17) * hh);
+            ctx.stroke();
+        }
+        for (var sd = 0; sd < 8; sd++) px(.12 + (sd * .11) % .7, .2 + (sd * .23) % .6, .02, .02, "rgba(90,60,20,.35)");
+    } else if (style === "ice") {
+        px(0, 0, 1, 1, "rgba(225,250,255,.16)");
+        ctx.strokeStyle = "rgba(255,255,255,.7)";
+        ctx.lineWidth = Math.max(1, u * .035);
+        ctx.beginPath();
+        ctx.moveTo(x0 + .12 * ww, y0 + .1 * hh);
+        ctx.lineTo(x0 + .36 * ww, y0 + .36 * hh);
+        ctx.lineTo(x0 + .27 * ww, y0 + .62 * hh);
+        ctx.moveTo(x0 + .82 * ww, y0 + .18 * hh);
+        ctx.lineTo(x0 + .58 * ww, y0 + .45 * hh);
+        ctx.lineTo(x0 + .7 * ww, y0 + .8 * hh);
+        ctx.stroke();
+        px(.62, .2, .18, .04, "rgba(255,255,255,.5)");
+    } else if (style === "lava") {
+        ctx.save();
+        ctx.strokeStyle = "#ff7a1a";
+        ctx.shadowColor = "#ff5a00";
+        ctx.shadowBlur = u * .22;
+        ctx.lineWidth = Math.max(2, u * .055);
+        ctx.beginPath();
+        ctx.moveTo(x0 + .12 * ww, y0 + .18 * hh);
+        ctx.lineTo(x0 + .3 * ww, y0 + .38 * hh);
+        ctx.lineTo(x0 + .2 * ww, y0 + .6 * hh);
+        ctx.lineTo(x0 + .42 * ww, y0 + .82 * hh);
+        ctx.moveTo(x0 + .72 * ww, y0 + .1 * hh);
+        ctx.lineTo(x0 + .58 * ww, y0 + .34 * hh);
+        ctx.lineTo(x0 + .78 * ww, y0 + .54 * hh);
+        ctx.lineTo(x0 + .66 * ww, y0 + .78 * hh);
+        ctx.stroke();
+        ctx.restore();
+        px(.05, .05, .18, .05, "rgba(255,120,20,.3)");
+    } else if (style === "obsidian") {
+        px(0, 0, .55, .45, "rgba(90,50,140,.35)");
+        px(.55, .45, .45, .55, "rgba(60,30,100,.4)");
+        ctx.strokeStyle = "rgba(180,120,255,.45)";
+        ctx.lineWidth = Math.max(1, u * .035);
+        ctx.beginPath();
+        ctx.moveTo(x0 + .1 * ww, y0 + .82 * hh);
+        ctx.lineTo(x0 + .38 * ww, y0 + .18 * hh);
+        ctx.lineTo(x0 + .88 * ww, y0 + .3 * hh);
+        ctx.stroke();
+    } else if (style === "crate") {
+        ctx.strokeStyle = "rgba(70,38,16,.65)";
+        ctx.lineWidth = Math.max(2, u * .055);
+        ctx.strokeRect(x0 + u * .12, y0 + u * .12, ww - u * .24, hh - u * .24);
+        ctx.beginPath();
+        ctx.moveTo(x0 + u * .12, y0 + u * .12);
+        ctx.lineTo(x0 + ww - u * .12, y0 + hh - u * .12);
+        ctx.moveTo(x0 + ww - u * .12, y0 + u * .12);
+        ctx.lineTo(x0 + u * .12, y0 + hh - u * .12);
+        ctx.stroke();
+        circle(x0 + .14 * ww, y0 + .14 * hh, u * .045, "#e6d0a8");
+        circle(x0 + .86 * ww, y0 + .86 * hh, u * .045, "#e6d0a8");
+    } else if (style === "barrel") {
+        for (var bi = 1; bi < 6; bi++) ln(bi / 6, .04, bi / 6, .96, "rgba(60,30,10,.42)", Math.max(1, u * .03));
+        px(0, .16, 1, .1, "#aab4c0");
+        px(0, .74, 1, .1, "#aab4c0");
+        for (var bj = 0; bj < 3; bj++) circle(x0 + (.24 + bj * .26) * ww, y0 + .21 * hh, u * .035, "#5f6976");
+        for (var bk = 0; bk < 3; bk++) circle(x0 + (.24 + bk * .26) * ww, y0 + .79 * hh, u * .035, "#5f6976");
+    } else if (style === "pipe") {
+        px(.12, .3, .76, .4, shade(base, 1.18));
+        px(.12, .34, .76, .08, "rgba(255,255,255,.28)");
+        px(.12, .58, .76, .12, "rgba(0,0,0,.28)");
+        px(.08, .22, .09, .56, shade(base, .72));
+        px(.83, .22, .09, .56, shade(base, .72));
+        for (var pi = 0; pi < 3; pi++) circle(x0 + .13 * ww, y0 + (.34 + pi * .16) * hh, u * .035, "#d8eef2");
+        for (var pj = 0; pj < 3; pj++) circle(x0 + .87 * ww, y0 + (.34 + pj * .16) * hh, u * .035, "#d8eef2");
+    } else if (style === "grate") {
+        for (var gy = 0; gy < 3; gy++) for (var gx = 0; gx < 3; gx++) {
+            px(.14 + gx * .26, .14 + gy * .26, .18, .18, "#111820");
+            px(.14 + gx * .26, .14 + gy * .26, .18, .025, "rgba(160,190,210,.35)");
+        }
+        ctx.strokeStyle = "rgba(200,220,235,.25)";
+        ctx.lineWidth = Math.max(1, u * .03);
+        ctx.strokeRect(x0 + .03 * ww, y0 + .03 * hh, ww * .94, hh * .94);
+    } else if (style === "circuit") {
+        ctx.save();
+        ctx.strokeStyle = "#3cff9e";
+        ctx.shadowColor = "#18ff88";
+        ctx.shadowBlur = u * .12;
+        ctx.lineWidth = Math.max(1, u * .035);
+        ctx.beginPath();
+        ctx.moveTo(x0 + .05 * ww, y0 + .24 * hh); ctx.lineTo(x0 + .3 * ww, y0 + .24 * hh); ctx.lineTo(x0 + .3 * ww, y0 + .55 * hh); ctx.lineTo(x0 + .62 * ww, y0 + .55 * hh);
+        ctx.moveTo(x0 + .78 * ww, y0 + .08 * hh); ctx.lineTo(x0 + .78 * ww, y0 + .38 * hh); ctx.lineTo(x0 + .5 * ww, y0 + .38 * hh);
+        ctx.moveTo(x0 + .5 * ww, y0 + .4 * hh); ctx.lineTo(x0 + .5 * ww, y0 + .86 * hh); ctx.lineTo(x0 + .9 * ww, y0 + .86 * hh);
+        ctx.stroke();
+        ctx.restore();
+        circle(x0 + .3 * ww, y0 + .24 * hh, u * .045, "#a6ffd0");
+        circle(x0 + .78 * ww, y0 + .38 * hh, u * .04, "#a6ffd0");
+        circle(x0 + .5 * ww, y0 + .86 * hh, u * .045, "#a6ffd0");
+        px(.08, .68, .12, .04, "#3cff9e");
+    } else if (style === "warning") {
+        for (var wi2 = -3; wi2 < 12; wi2++) {
+            if (wi2 % 2) continue;
+            ctx.fillStyle = "#1a1a1a";
+            ctx.beginPath();
+            ctx.moveTo(x0 + wi2 * ww / 7, y0);
+            ctx.lineTo(x0 + (wi2 + 1) * ww / 7, y0);
+            ctx.lineTo(x0 + (wi2 + 1) * ww / 7 - hh, y0 + hh);
+            ctx.lineTo(x0 + wi2 * ww / 7 - hh, y0 + hh);
+            ctx.closePath();
+            ctx.fill();
+        }
+    } else if (style === "marble") {
+        ctx.strokeStyle = "rgba(80,88,98,.5)";
+        ctx.lineWidth = Math.max(1, u * .035);
+        ctx.beginPath();
+        ctx.moveTo(x0 + .06 * ww, y0 + .3 * hh);
+        ctx.bezierCurveTo(x0 + .3 * ww, y0 + .1 * hh, x0 + .5 * ww, y0 + .7 * hh, x0 + .78 * ww, y0 + .38 * hh);
+        ctx.bezierCurveTo(x0 + .88 * ww, y0 + .25 * hh, x0 + .94 * ww, y0 + .8 * hh, x0 + .96 * ww, y0 + .9 * hh);
+        ctx.moveTo(x0 + .1 * ww, y0 + .82 * hh);
+        ctx.bezierCurveTo(x0 + .28 * ww, y0 + .62 * hh, x0 + .44 * ww, y0 + .58 * hh, x0 + .6 * ww, y0 + .72 * hh);
+        ctx.stroke();
+        for (var md = 0; md < 4; md++) px(.16 + md * .18, .18 + (md * .13) % .5, .025, .025, "rgba(90,96,104,.4)");
+    } else if (style === "roof") {
+        for (var rr2 = 0; rr2 < 3; rr2++) for (var rc = 0; rc < 4; rc++) {
+            ctx.strokeStyle = "rgba(255,215,205,.55)";
+            ctx.lineWidth = Math.max(1, u * .035);
+            ctx.beginPath();
+            ctx.arc(x0 + (rc + .5) * ww / 4, y0 + (rr2 + .85) * hh / 3, ww / 9, Math.PI, 0, false);
+            ctx.stroke();
+        }
+    } else if (style === "concrete") {
+        for (var cd = 0; cd < 12; cd++) px(.08 + (cd * .19) % .82, .08 + (cd * .31) % .82, .018, .018, "rgba(40,44,48,.45)");
+        ctx.strokeStyle = "rgba(50,54,58,.45)";
+        ctx.lineWidth = Math.max(1, u * .03);
+        ctx.beginPath();
+        ctx.moveTo(x0 + .2 * ww, y0 + .05 * hh); ctx.lineTo(x0 + .34 * ww, y0 + .28 * hh); ctx.lineTo(x0 + .26 * ww, y0 + .48 * hh); ctx.lineTo(x0 + .5 * ww, y0 + .7 * hh);
+        ctx.moveTo(x0 + .72 * ww, y0 + .1 * hh); ctx.lineTo(x0 + .6 * ww, y0 + .36 * hh); ctx.lineTo(x0 + .8 * ww, y0 + .6 * hh);
+        ctx.stroke();
+    } else if (style === "gold") {
+        var gg = ctx.createLinearGradient(0, y0, ww, B);
+        gg.addColorStop(0, "rgba(255,255,255,.45)");
+        gg.addColorStop(.35, "rgba(255,255,255,.05)");
+        gg.addColorStop(.65, "rgba(255,255,255,.35)");
+        gg.addColorStop(1, "rgba(120,70,0,.2)");
+        ctx.fillStyle = gg;
+        ctx.fillRect(x0, y0, ww, hh);
+        ctx.strokeStyle = "rgba(255,245,190,.8)";
+        ctx.lineWidth = Math.max(1, u * .04);
+        ctx.strokeRect(x0 + .16 * ww, y0 + .16 * hh, ww * .68, hh * .68);
+        px(.1, .1, .8, .035, "rgba(255,245,190,.45)");
+    } else if (style === "crystal") {
+        var cf = [[0, .05, .5, .45, .2, .95], [.5, .05, .98, .3, .68, .95], [.12, .45, .5, .72, .28, .98], [.48, .4, .9, .62, .62, .98]];
+        for (var cj = 0; cj < cf.length; cj++) {
+            ctx.fillStyle = cj % 2 ? "rgba(255,255,255,.2)" : "rgba(20,0,50,.22)";
+            ctx.beginPath();
+            ctx.moveTo(x0 + cf[cj][0] * ww, y0 + cf[cj][1] * hh);
+            ctx.lineTo(x0 + cf[cj][2] * ww, y0 + cf[cj][3] * hh);
+            ctx.lineTo(x0 + cf[cj][4] * ww, y0 + cf[cj][5] * hh);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.strokeStyle = "rgba(230,215,255,.8)";
+        ctx.lineWidth = Math.max(1, u * .03);
+        ctx.beginPath();
+        ctx.moveTo(x0 + .22 * ww, y0 + .12 * hh); ctx.lineTo(x0 + .08 * ww, y0 + .82 * hh);
+        ctx.moveTo(x0 + .76 * ww, y0 + .16 * hh); ctx.lineTo(x0 + .92 * ww, y0 + .78 * hh);
+        ctx.stroke();
+    } else if (style === "rainbow") {
+        var rb = ["#ff4d4d", "#ff9f1a", "#ffe600", "#38d66b", "#28b7ff", "#a855f7"];
+        for (var ri = 0; ri < rb.length; ri++) px(ri / rb.length, 0, 1 / rb.length + .002, 1, rb[ri]);
+        px(0, 0, 1, .18, "rgba(255,255,255,.25)");
+    } else if (style === "bubble") {
+        var bubbles = [[.24, .28, .16], [.68, .24, .12], [.42, .56, .2], [.76, .72, .14], [.18, .76, .1]];
+        for (var bbi = 0; bbi < bubbles.length; bbi++) {
+            circle(x0 + bubbles[bbi][0] * ww, y0 + bubbles[bbi][1] * hh, bubbles[bbi][2] * u, "rgba(255,255,255,.28)");
+            ctx.strokeStyle = "rgba(255,255,255,.55)";
+            ctx.lineWidth = Math.max(1, u * .025);
+            ctx.beginPath();
+            ctx.arc(x0 + bubbles[bbi][0] * ww, y0 + bubbles[bbi][1] * hh, bubbles[bbi][2] * u, 0, Math.PI * 2, false);
+            ctx.stroke();
+        }
+    } else if (style === "hex") {
+        for (var hy = 0; hy < 3; hy++) for (var hx = 0; hx < 3; hx++) {
+            var hcx = x0 + (.2 + hx * .3 + (hy % 2 ? .15 : 0)) * ww;
+            var hcy = y0 + (.2 + hy * .3) * hh;
+            ctx.strokeStyle = "rgba(220,235,245,.35)";
+            ctx.lineWidth = Math.max(1, u * .03);
+            ctx.beginPath();
+            for (var hi = 0; hi < 6; hi++) {
+                var ha = hi * Math.PI / 3 + Math.PI / 6;
+                var hhx = hcx + Math.cos(ha) * u * .16, hhy = hcy + Math.sin(ha) * u * .16;
+                if (hi === 0) ctx.moveTo(hhx, hhy); else ctx.lineTo(hhx, hhy);
+            }
+            ctx.closePath();
+            ctx.stroke();
+        }
+    } else if (style === "neon") {
+        ctx.save();
+        ctx.shadowColor = "#20e6ff";
+        ctx.shadowBlur = u * .25;
+        ctx.strokeStyle = "#20e6ff";
+        ctx.lineWidth = Math.max(2, u * .045);
+        ctx.beginPath();
+        ctx.moveTo(x0 + .08 * ww, y0 + .3 * hh); ctx.lineTo(x0 + .92 * ww, y0 + .3 * hh);
+        ctx.moveTo(x0 + .08 * ww, y0 + .7 * hh); ctx.lineTo(x0 + .92 * ww, y0 + .7 * hh);
+        ctx.moveTo(x0 + .3 * ww, y0 + .08 * hh); ctx.lineTo(x0 + .3 * ww, y0 + .92 * hh);
+        ctx.moveTo(x0 + .7 * ww, y0 + .08 * hh); ctx.lineTo(x0 + .7 * ww, y0 + .92 * hh);
+        ctx.stroke();
+        ctx.shadowColor = "#ff4dd8";
+        ctx.strokeStyle = "#ff4dd8";
+        ctx.beginPath();
+        ctx.arc(x0 + .5 * ww, y0 + .5 * hh, u * .12, 0, Math.PI * 2, false);
+        ctx.stroke();
+        ctx.restore();
+    } else if (style === "glass") {
+        px(0, 0, 1, 1, "rgba(225,250,255,.26)");
+        ctx.strokeStyle = "rgba(255,255,255,.62)";
+        ctx.lineWidth = Math.max(1, u * .05);
+        ctx.beginPath();
+        ctx.moveTo(x0 + .06 * ww, y0 + .9 * hh); ctx.lineTo(x0 + .5 * ww, y0 + .12 * hh);
+        ctx.moveTo(x0 + .42 * ww, y0 + .94 * hh); ctx.lineTo(x0 + .84 * ww, y0 + .2 * hh);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(190,240,255,.7)";
+        ctx.strokeRect(x0 + .09 * ww, y0 + .09 * hh, ww * .82, hh * .82);
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,.82)";
+    ctx.lineWidth = Math.max(1, lw * .95);
+    rrect(ctx, x0 + u * .025, y0 + u * .025, ww - u * .05, hh - u * .05, Math.max(0, r - u * .02));
+    ctx.stroke();
+    ctx.restore();
+}
+
+function gdeExtraDecor(ctx, t, c, R, W, H, u, lw, tt) {
+    var x = t.slice(3), L = -W / 2, B = H / 2;
+    var line = function (x1, y1, x2, y2, col, wd) { ctx.strokeStyle = col || c; ctx.lineWidth = wd || Math.max(2, lw * 1.1); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+    var poly = function (pts, fill, stroke) { ctx.beginPath(); for (var i = 0; i < pts.length; i++) { if (i) ctx.lineTo(pts[i][0], pts[i][1]); else ctx.moveTo(pts[i][0], pts[i][1]); } ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke !== false) ctx.stroke(); };
+    var circle = function (cx2, cy2, rr, fill, stroke) { ctx.beginPath(); ctx.arc(cx2, cy2, rr, 0, Math.PI * 2, false); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke !== false) ctx.stroke(); };
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(2, lw * 1.2);
+    ctx.strokeStyle = c;
+    ctx.fillStyle = c;
+    ctx.shadowColor = c;
+    ctx.shadowBlur = u * .16;
+    if (x.indexOf("wall_") === 0) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = c;
+        ctx.fillRect(L, B - H, W, H);
+        var pc = shade(c, 1.75), dc = shade(c, .55);
+        if (x === "wall_brick") {
+            for (var wb = 0; wb < 5; wb++) {
+                var wy = wb / 5;
+                line(L, B - H + wy * H, L + W, B - H + wy * H, pc, Math.max(1, u * .04));
+                for (var wc = 0; wc < 3; wc++) {
+                    var wx = (wb % 2 ? .33 : 0) + wc * .5;
+                    if (wx > 0 && wx < 1) line(L + wx * W, B - H + wy * H, L + wx * W, B - H + (wy + .2) * H, pc, Math.max(1, u * .035));
+                }
+            }
+        } else if (x === "wall_wood") {
+            for (var ww2 = 1; ww2 < 4; ww2++) line(L + ww2 * W / 4, B - H, L + ww2 * W / 4, B, dc, Math.max(1, u * .04));
+            for (var wg = 0; wg < 4; wg++) line(L + .08 * W, B - H + (.16 + wg * .2) * H, L + .92 * W, B - H + (.15 + wg * .2) * H, "rgba(255,255,255,.12)", Math.max(1, u * .025));
+        } else if (x === "wall_metal") {
+            ctx.strokeStyle = pc; ctx.lineWidth = Math.max(1, u * .045);
+            ctx.strokeRect(L + u * .08, B - H + u * .08, W - u * .16, H - u * .16);
+            line(L + W / 2, B - H, L + W / 2, B, pc, Math.max(1, u * .04));
+            line(L, B - H / 2, L + W, B - H / 2, pc, Math.max(1, u * .04));
+            for (var mr = 0; mr < 2; mr++) for (var mc = 0; mc < 2; mc++) circle(L + (.22 + mc * .56) * W, B - H + (.22 + mr * .56) * H, u * .055, pc);
+        } else if (x === "wall_stone") {
+            for (var sr = 0; sr < 3; sr++) {
+                for (var sc = 0; sc < 3; sc++) {
+                    var sx = L + (sc + (sr % 2 ? .2 : 0)) * W / 2.8;
+                    var sy = B - H + sr * H / 3;
+                    ctx.strokeStyle = pc; ctx.lineWidth = Math.max(1, u * .04);
+                    ctx.strokeRect(sx, sy, W / 3.4, H / 3.1);
+                }
+            }
+        } else if (x === "wall_grid") {
+            ctx.strokeStyle = pc; ctx.lineWidth = Math.max(1, u * .035);
+            for (var gi = 1; gi < 4; gi++) {
+                line(L + gi * W / 4, B - H, L + gi * W / 4, B, pc, Math.max(1, u * .03));
+                line(L, B - H + gi * H / 4, L + W, B - H + gi * H / 4, pc, Math.max(1, u * .03));
+            }
+        } else if (x === "wall_stars") {
+            var stars = [[.18, .22, .07], [.58, .14, .05], [.82, .4, .08], [.34, .64, .055], [.68, .78, .07], [.1, .84, .045], [.46, .36, .06]];
+            for (var st = 0; st < stars.length; st++) {
+                var scx = L + stars[st][0] * W, scy = B - H + stars[st][1] * H, sr = stars[st][2] * W;
+                poly([[scx, scy - sr], [scx + sr * .24, scy - sr * .24], [scx + sr, scy], [scx + sr * .24, scy + sr * .24], [scx, scy + sr], [scx - sr * .24, scy + sr * .24], [scx - sr, scy], [scx - sr * .24, scy - sr * .24]], "rgba(225,240,255,.82)", false);
+            }
+        } else if (x === "wall_leaves") {
+            var leaves = [[.2, .24, .16], [.52, .18, .12], [.78, .32, .18], [.32, .58, .2], [.68, .68, .16], [.16, .82, .14]];
+            for (var lf = 0; lf < leaves.length; lf++) {
+                ctx.beginPath();
+                ctx.ellipse(L + leaves[lf][0] * W, B - H + leaves[lf][1] * H, u * leaves[lf][2], u * leaves[lf][2] * .55, -.6, 0, Math.PI * 2, false);
+                ctx.fillStyle = lf % 2 ? shade(c, 1.9) : shade(c, 1.45);
+                ctx.fill();
+            }
+        } else if (x === "wall_clouds") {
+            var clouds = [[.24, .35, .2], [.5, .22, .17], [.72, .4, .2], [.36, .68, .16], [.66, .72, .14]];
+            for (var cl = 0; cl < clouds.length; cl++) {
+                var ccx = L + clouds[cl][0] * W, ccy = B - H + clouds[cl][1] * H, ccr = clouds[cl][2] * W;
+                circle(ccx, ccy, ccr, "rgba(205,226,255,.32)", false);
+                circle(ccx - ccr * .28, ccy - ccr * .22, ccr * .55, "rgba(235,245,255,.28)", false);
+            }
+        }
+        ctx.restore();
+        return;
+    }
+    if (x === "tree") {
+        ctx.fillStyle = "#8a5a2b";
+        ctx.fillRect(-W * .055, B - H * .62, W * .11, H * .62);
+        circle(-W * .17, B - H * .6, W * .17, c);
+        circle(W * .17, B - H * .58, W * .16, c);
+        circle(0, B - H * .78, W * .2, c);
+        circle(-W * .08, B - H * .72, W * .07, shade(c, 1.25));
+    } else if (x === "bush") {
+        circle(-R * .42, B - R * .42, R * .42, c);
+        circle(R * .38, B - R * .38, R * .48, c);
+        circle(0, B - R * .66, R * .5, c);
+        circle(-R * .22, B - R * .72, R * .12, shade(c, 1.25));
+    } else if (x === "flower") {
+        line(0, B, 0, B - H * .58, "#3f9b4a", Math.max(2, u * .06));
+        ctx.beginPath(); ctx.ellipse(-R * .17, B - H * .34, R * .2, R * .1, -.5, 0, Math.PI * 2, false); ctx.fillStyle = "#4fbf5f"; ctx.fill();
+        for (var fp = 0; fp < 6; fp++) {
+            var fa = fp * Math.PI / 3;
+            circle(Math.cos(fa) * R * .25, B - H * .64 + Math.sin(fa) * R * .25, R * .17, c);
+        }
+        circle(0, B - H * .64, R * .15, "#ffd84a");
+    } else if (x === "mushroom") {
+        ctx.fillStyle = "#f2e2c4";
+        ctx.fillRect(-R * .16, -R * .05, R * .32, R * .82);
+        ctx.beginPath();
+        ctx.arc(0, -R * .05, R * .52, Math.PI, 0, false);
+        ctx.fillStyle = c;
+        ctx.fill();
+        circle(-R * .24, -R * .28, R * .08, "rgba(255,255,255,.8)");
+        circle(R * .14, -R * .35, R * .06, "rgba(255,255,255,.8)");
+        circle(R * .3, -R * .16, R * .045, "rgba(255,255,255,.75)");
+    } else if (x === "rock") {
+        poly([[-R * .82, B - R * .12], [-R * .58, B - R * .7], [-R * .1, B - R * .92], [R * .48, B - R * .7], [R * .82, B - R * .18], [R * .52, B], [-R * .5, B]], c);
+        line(-R * .55, B - R * .2, -R * .2, B - R * .58, "rgba(255,255,255,.3)", Math.max(1, u * .035));
+    } else if (x === "crystal_cluster") {
+        poly([[-R * .4, B], [-R * .58, B - R * .9], [-R * .12, B - R * .48]], c);
+        poly([[R * .02, B], [R * .1, B - R * 1.08], [R * .42, B - R * .5]], shade(c, 1.25));
+        poly([[R * .25, B], [R * .56, B - R * .82], [R * .72, B - R * .2]], c);
+        line(-R * .42, B - R * .16, -R * .48, B - R * .72, "rgba(255,255,255,.55)", Math.max(1, u * .03));
+    } else if (x === "lantern") {
+        circle(0, -R * .02, R * .66, "rgba(255,220,120,.18)", false);
+        line(0, -R * .98, 0, -R * .78, c, Math.max(2, u * .05));
+        ctx.fillStyle = c; ctx.fillRect(-R * .34, -R * .8, R * .68, R * .16);
+        ctx.fillStyle = "rgba(255,220,120,.35)"; ctx.fillRect(-R * .38, -R * .64, R * .76, R * 1.08);
+        ctx.strokeStyle = c; ctx.lineWidth = Math.max(2, u * .06); ctx.strokeRect(-R * .32, -R * .64, R * .64, R * 1.08);
+        ctx.fillStyle = "#ffd34d"; ctx.fillRect(-R * .22, -R * .5, R * .44, R * .8);
+        line(-R * .32, -R * .1, R * .32, -R * .1, c, Math.max(1, u * .035));
+        line(-R * .22, -R * .64, -R * .22, R * .44, c, Math.max(1, u * .035));
+        line(R * .22, -R * .64, R * .22, R * .44, c, Math.max(1, u * .035));
+        ctx.fillStyle = c; ctx.fillRect(-R * .38, R * .44, R * .76, R * .16);
+    } else if (x === "streetlamp") {
+        ctx.fillStyle = c;
+        ctx.fillRect(-R * .08, -B + R * .2, R * .16, B * 1.65);
+        ctx.fillRect(-R * .08, -B + R * .2, R * .82, R * .13);
+        ctx.fillRect(R * .58, -B + R * .2, R * .13, R * .35);
+        ctx.fillStyle = "#ffe27a";
+        ctx.fillRect(R * .38, -B + R * .52, R * .54, R * .22);
+        ctx.fillStyle = "rgba(255,226,122,.18)";
+        poly([[R * .4, -B + R * .74], [R * .9, -B + R * .74], [R * 1.35, B], [R * .05, B]], "rgba(255,226,122,.16)", false);
+    } else if (x === "torch") {
+        ctx.fillStyle = "#8a5a2b";
+        ctx.fillRect(-R * .1, -R * .2, R * .2, R * 1.2);
+        ctx.fillStyle = "#ff8a22";
+        poly([[0, -R * .95], [-R * .34, -R * .2], [0, -R * .04], [R * .34, -R * .2]], "#ff8a22");
+        poly([[0, -R * .68], [-R * .16, -R * .22], [0, -R * .12], [R * .16, -R * .22]], "#ffe27a");
+    } else if (x === "signpost") {
+        ctx.fillStyle = "#8a5a2b"; ctx.fillRect(-R * .08, -B + R * .25, R * .16, B * 1.7);
+        ctx.fillStyle = c; ctx.fillRect(-R * .8, -R * .62, R * .95, R * .34);
+        ctx.fillRect(-R * .18, -R * .18, R * .98, R * .34);
+        ctx.fillStyle = "#3b2a1a";
+        poly([[-R * .68, -R * .45], [-R * .48, -R * .54], [-R * .48, -R * .36]], "#3b2a1a", false);
+        poly([[R * .62, -R * .01], [R * .42, R * .08], [R * .42, -R * .1]], "#3b2a1a", false);
+    } else if (x === "billboard") {
+        ctx.fillStyle = "#6d7683"; ctx.fillRect(-W * .3, B - H * .42, W * .06, H * .42); ctx.fillRect(W * .24, B - H * .42, W * .06, H * .42);
+        ctx.fillStyle = c; ctx.fillRect(-W * .42, B - H * .92, W * .84, H * .55);
+        ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = Math.max(1, u * .04); ctx.strokeRect(-W * .38, B - H * .88, W * .76, H * .47);
+        ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fillRect(-W * .32, B - H * .8, W * .64, H * .07); ctx.fillRect(-W * .32, B - H * .65, W * .45, H * .07);
+    } else if (x === "gear") {
+        for (var gt = 0; gt < 8; gt++) {
+            ctx.save(); ctx.rotate(gt * Math.PI / 4); ctx.fillStyle = c; ctx.fillRect(-R * .12, -R * .98, R * .24, R * .25); ctx.restore();
+        }
+        circle(0, 0, R * .76, c);
+        circle(0, 0, R * .3, "rgba(20,24,32,.85)");
+        circle(0, 0, R * .12, c);
+    } else if (x === "antenna") {
+        ctx.fillStyle = c; ctx.fillRect(-R * .07, -B + R * .2, R * .14, B * 1.65);
+        ctx.fillRect(-R * .45, -B + R * .2, R * .9, R * .12);
+        for (var ar = 0; ar < 3; ar++) {
+            ctx.beginPath(); ctx.arc(0, -B + R * .28, R * (.3 + ar * .22), Math.PI * 1.12, Math.PI * 1.88, false);
+            ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, u * .04); ctx.stroke();
+        }
+        circle(0, -B + R * .2, R * .09, "#ff4d6d");
+    } else if (x === "pipe_elbow") {
+        ctx.strokeStyle = c; ctx.lineWidth = Math.max(5, u * .34); ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(-R * .38, B); ctx.lineTo(-R * .38, -R * .1); ctx.lineTo(R * .52, -R * .1); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = Math.max(2, u * .08);
+        ctx.beginPath(); ctx.moveTo(-R * .48, B); ctx.lineTo(-R * .48, -R * .22); ctx.lineTo(R * .52, -R * .22); ctx.stroke();
+        ctx.strokeStyle = c; ctx.lineWidth = Math.max(2, u * .09);
+        ctx.beginPath(); ctx.moveTo(-R * .62, -R * .1); ctx.lineTo(-R * .14, -R * .1); ctx.moveTo(-R * .38, -R * .42); ctx.lineTo(-R * .38, -R * .02); ctx.stroke();
+    } else if (x === "cloud") {
+        ctx.fillStyle = c; ctx.shadowBlur = u * .2;
+        circle(-W * .24, H * .05, H * .28, c); circle(0, -H * .05, H * .38, c); circle(W * .24, H * .08, H * .26, c);
+        ctx.fillRect(-W * .46, H * .04, W * .68, H * .22);
+    } else if (x === "star") {
+        var sp = []; for (var si2 = 0; si2 < 10; si2++) { var sa = -Math.PI / 2 + si2 * Math.PI / 5, sr = si2 % 2 ? R * .4 : R * .92; sp.push([Math.cos(sa) * sr, Math.sin(sa) * sr]); }
+        poly(sp, c);
+    } else if (x === "arrow") {
+        poly([[-R * .85, -R * .24], [R * .08, -R * .24], [R * .08, -R * .62], [R * .9, 0], [R * .08, R * .62], [R * .08, R * .24], [-R * .85, R * .24]], c);
+    } else if (x === "ladder") {
+        ctx.fillStyle = c; ctx.fillRect(-R * .58, -B + R * .1, R * .13, B * 1.8); ctx.fillRect(R * .45, -B + R * .1, R * .13, B * 1.8);
+        for (var lr = 0; lr < 5; lr++) ctx.fillRect(-R * .5, -B + R * (.3 + lr * .34), R * .98, R * .1);
+    } else if (x === "fence") {
+        ctx.fillStyle = c;
+        for (var fp2 = 0; fp2 < 4; fp2++) { var fx = -W * .42 + fp2 * W * .28; ctx.fillRect(fx, -R * .65, W * .1, R * 1.6); poly([[fx - W * .03, -R * .65], [fx + W * .05, -R * .9], [fx + W * .13, -R * .65]], c); }
+        ctx.fillRect(-W * .46, -R * .18, W * .92, R * .11); ctx.fillRect(-W * .46, R * .23, W * .92, R * .11);
+    } else if (x === "web") {
+        ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, u * .035);
+        for (var wr = 0; wr < 7; wr++) { var wa = -Math.PI / 2 + wr * Math.PI / 3; line(0, 0, Math.cos(wa) * R * .92, Math.sin(wa) * R * .92, c, Math.max(1, u * .03)); }
+        for (var wc2 = 1; wc2 < 4; wc2++) { ctx.beginPath(); ctx.arc(0, 0, R * .22 * wc2, -Math.PI / 2, Math.PI, false); ctx.stroke(); }
+    } else if (x === "banner") {
+        ctx.fillStyle = c; ctx.fillRect(-R * .12, -B + R * .15, R * .2, B * 1.7);
+        poly([[-R * .12, -B + R * .3], [R * 1.02, -B + R * .3], [R * 1.02, -B + R * 2.15], [R * .45, -B + R * 1.9], [-R * .12, -B + R * 2.3]], c);
+        ctx.strokeStyle = "rgba(255,255,255,.78)"; ctx.lineWidth = Math.max(1, u * .045);
+        ctx.beginPath(); ctx.moveTo(-R * .06, -B + R * .4); ctx.lineTo(R * .9, -B + R * .4); ctx.lineTo(R * .9, -B + R * 2.0); ctx.lineTo(R * .45, -B + R * 1.78); ctx.lineTo(-R * .06, -B + R * 2.12); ctx.closePath(); ctx.stroke();
+        circle(R * .44, -B + R * 1.15, R * .2, "rgba(255,255,255,.82)", false);
+        circle(R * .44, -B + R * 1.15, R * .09, c, false);
+    } else if (x === "target") {
+        circle(0, 0, R * .84, c); circle(0, 0, R * .58, "#fff"); circle(0, 0, R * .34, c); circle(0, 0, R * .13, "#fff");
+    } else if (x === "coins") {
+        for (var cn = 2; cn >= 0; cn--) { ctx.beginPath(); ctx.ellipse(0, R * (.25 + cn * .21), R * .5, R * .18, 0, 0, Math.PI * 2, false); ctx.fillStyle = cn === 0 ? shade(c, 1.2) : c; ctx.fill(); ctx.strokeStyle = "rgba(80,55,0,.55)"; ctx.lineWidth = Math.max(1, u * .03); ctx.stroke(); }
+    } else if (x === "toolbox") {
+        ctx.fillStyle = c; ctx.fillRect(-R * .62, -R * .18, R * 1.24, R * .7);
+        ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.fillRect(-R * .62, -R * .18, R * 1.24, R * .12);
+        ctx.strokeStyle = "rgba(40,0,0,.45)"; ctx.lineWidth = Math.max(2, u * .05); ctx.strokeRect(-R * .65, -R * .22, R * 1.3, R * .78);
+        ctx.beginPath(); ctx.arc(0, -R * .22, R * .24, Math.PI, 0, false); ctx.strokeStyle = c; ctx.lineWidth = Math.max(2, u * .06); ctx.stroke();
+        ctx.fillStyle = "#ffd84a"; ctx.fillRect(-R * .12, -R * .02, R * .24, R * .18);
+    } else if (x === "cone") {
+        poly([[-R * .5, B], [-R * .16, -R * .8], [R * .16, -R * .8], [R * .5, B]], c);
+        ctx.fillStyle = "#fff"; ctx.fillRect(-R * .32, -R * .12, R * .64, R * .17);
+        ctx.fillStyle = c; ctx.fillRect(-R * .62, B - R * .12, R * 1.24, R * .12);
+    } else if (x === "barrier") {
+        ctx.fillStyle = c; ctx.fillRect(-W * .44, -H * .12, W * .88, H * .26);
+        ctx.fillStyle = "#fff"; for (var bs = -3; bs < 5; bs++) { if (bs % 2) continue; ctx.fillRect(-W * .42 + bs * W * .14, -H * .1, W * .08, H * .22); }
+        ctx.fillStyle = "#6d7683"; ctx.fillRect(-W * .3, H * .12, W * .07, H * .35); ctx.fillRect(W * .23, H * .12, W * .07, H * .35);
+    } else if (x === "dish") {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(-R * .1, -R * .2, R * .62, R * .42, -.5, 0, Math.PI * 2, false); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = Math.max(1, u * .04); ctx.stroke();
+        ctx.strokeStyle = c; ctx.lineWidth = Math.max(2, u * .06); ctx.beginPath(); ctx.moveTo(R * .1, R * .06); ctx.lineTo(R * .32, R * .7); ctx.moveTo(R * .05, R * .75); ctx.lineTo(R * .58, R * .75); ctx.stroke();
+        circle(-R * .2, -R * .24, R * .09, "#fff");
+    } else if (x === "vending") {
+        ctx.fillStyle = c; ctx.fillRect(-R * .48, -B + R * .1, R * .96, B * 1.75);
+        ctx.fillStyle = "#1a2430"; ctx.fillRect(-R * .34, -B + R * .32, R * .55, R * .85);
+        ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.fillRect(-R * .3, -B + R * .36, R * .44, R * .08);
+        for (var vr = 0; vr < 3; vr++) for (var vc = 0; vc < 2; vc++) { ctx.fillStyle = ["#ff4d6d", "#ffd84a", "#38d66b"][vr]; ctx.fillRect(-R * .28 + vc * R * .2, -B + R * (.55 + vr * .18), R * .1, R * .1); }
+        ctx.fillStyle = "#0b1118"; ctx.fillRect(-R * .3, B - R * .32, R * .5, R * .09);
+        circle(R * .25, -B + R * .95, R * .08, "#ffd84a");
+    } else if (x === "arcade") {
+        ctx.fillStyle = c; ctx.fillRect(-R * .5, -B + R * .08, R, B * 1.72);
+        ctx.fillStyle = "#0b1320"; ctx.fillRect(-R * .36, -B + R * .25, R * .72, R * .52);
+        ctx.fillStyle = "#28e6ff"; ctx.fillRect(-R * .3, -B + R * .3, R * .6, R * .4);
+        ctx.fillStyle = "#0a0f18"; ctx.fillRect(-R * .18, B - R * .65, R * .36, R * .08);
+        circle(-R * .18, B - R * .38, R * .08, "#ff4d6d"); circle(R * .05, B - R * .38, R * .08, "#ffd84a");
+        ctx.fillStyle = "#0a0f18"; ctx.fillRect(-R * .08, B - R * .55, R * .05, R * .18); circle(-R * .05, B - R * .62, R * .07, "#38d66b");
+    } else if (x === "trophy") {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-R * .38, -R * .72); ctx.lineTo(R * .38, -R * .72); ctx.lineTo(R * .25, -R * .05); ctx.quadraticCurveTo(0, R * .22, -R * .25, -R * .05); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = c; ctx.lineWidth = Math.max(2, u * .05); ctx.beginPath(); ctx.arc(-R * .48, -R * .42, R * .2, Math.PI * .5, Math.PI * 1.5, false); ctx.stroke(); ctx.beginPath(); ctx.arc(R * .48, -R * .42, R * .2, Math.PI * 1.5, Math.PI * .5, false); ctx.stroke();
+        ctx.fillStyle = c; ctx.fillRect(-R * .08, R * .06, R * .16, R * .36); ctx.fillRect(-R * .35, R * .4, R * .7, R * .14);
+        ctx.fillStyle = "#fff3b0"; ctx.fillRect(-R * .18, -R * .6, R * .08, R * .4);
+    } else if (x === "flag") {
+        ctx.fillStyle = c; ctx.fillRect(-R * .55, -B + R * .15, R * .12, B * 1.7);
+        poly([[-R * .43, -B + R * .3], [R * .55, -B + R * .5], [-R * .43, -B + R * .95]], c);
+    } else if (x === "campfire") {
+        ctx.fillStyle = "#7a4a24"; ctx.save(); ctx.translate(0, B - R * .2); ctx.rotate(-.3); ctx.fillRect(-R * .5, -R * .08, R * 1.05, R * .17); ctx.rotate(.6); ctx.fillRect(-R * .5, -R * .08, R * 1.05, R * .17); ctx.restore();
+        poly([[0, -R * .92], [-R * .34, -R * .16], [0, R * .06], [R * .34, -R * .16]], c);
+        poly([[0, -R * .55], [-R * .14, -R * .12], [0, R * .02], [R * .14, -R * .12]], "#ffe27a");
+    } else if (x === "spotlight") {
+        poly([[-R * .56, -R * .3], [R * .05, -R * .3], [R * .68, B], [-R * .95, B]], "rgba(255,226,122,.16)", false);
+        ctx.fillStyle = "#2b3442"; ctx.fillRect(-R * .62, -R * .42, R * .52, R * .5);
+        ctx.fillStyle = c; ctx.fillRect(-R * .56, -R * .34, R * .4, R * .3);
+        ctx.fillStyle = "#1a222d"; ctx.fillRect(-R * .1, -R * .27, R * .38, R * .18);
+    } else if (x === "speaker") {
+        ctx.fillStyle = c; ctx.fillRect(-R * .56, -R * .8, R * 1.12, R * 1.6);
+        circle(0, -R * .3, R * .25, "#0b1118"); circle(0, -R * .3, R * .1, "#5f6976"); circle(0, R * .42, R * .34, "#0b1118"); circle(0, R * .42, R * .14, "#5f6976");
+    } else if (x === "discoball") {
+        circle(0, 0, R * .72, c);
+        ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R * .72, 0, Math.PI * 2, false); ctx.clip();
+        ctx.strokeStyle = "rgba(90,105,125,.55)"; ctx.lineWidth = Math.max(1, u * .025);
+        for (var dg = -3; dg <= 3; dg++) { line(-R * .72, dg * R * .24, R * .72, dg * R * .24, "rgba(90,105,125,.5)", Math.max(1, u * .025)); line(dg * R * .24, -R * .72, dg * R * .24, R * .72, "rgba(90,105,125,.5)", Math.max(1, u * .025)); }
+        ctx.restore();
+        circle(-R * .36, -R * .32, R * .08, "rgba(255,255,255,.85)", false);
+        line(0, -R * .9, 0, -R * .72, "#aab6c8", Math.max(1, u * .03));
+    } else if (x === "present") {
+        ctx.fillStyle = c; ctx.fillRect(-R * .62, -R * .18, R * 1.24, R * .8);
+        ctx.fillStyle = "#ffd84a"; ctx.fillRect(-R * .09, -R * .18, R * .18, R * .8); ctx.fillRect(-R * .62, R * .14, R * 1.24, R * .15);
+        poly([[-R * .08, -R * .2], [-R * .48, -R * .45], [-R * .3, -R * .7], [0, -R * .36]], "#ffd84a");
+        poly([[R * .08, -R * .2], [R * .48, -R * .45], [R * .3, -R * .7], [0, -R * .36]], "#ffd84a");
+        circle(0, -R * .3, R * .08, "#ffd84a");
+    } else if (x === "broken_pillar") {
+        ctx.fillStyle = c; ctx.fillRect(-R * .36, -B + R * .25, R * .72, B * 1.55);
+        ctx.fillStyle = shade(c, 1.25); ctx.fillRect(-R * .5, -B + R * .25, R, R * .16); ctx.fillRect(-R * .5, B - R * .2, R, R * .16);
+        ctx.strokeStyle = "rgba(60,55,50,.55)"; ctx.lineWidth = Math.max(1, u * .04);
+        for (var pc2 = 0; pc2 < 3; pc2++) line(-R * .25 + pc2 * R * .22, -B + R * .5, -R * .25 + pc2 * R * .22, B - R * .3, "rgba(60,55,50,.45)", Math.max(1, u * .03));
+        line(-R * .36, -R * .18, -R * .1, R * .02, "rgba(30,28,25,.7)", Math.max(2, u * .05)); line(-R * .1, R * .02, -R * .25, R * .28, "rgba(30,28,25,.7)", Math.max(2, u * .05));
+    } else if (x === "caution") {
+        poly([[0, -R * .9], [R * .9, R * .7], [-R * .9, R * .7]], c);
+        ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = Math.max(2, u * .07); ctx.stroke();
+        ctx.fillStyle = "#1a1a1a"; ctx.font = "900 " + (u * .8) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("!", 0, R * .16);
+    } else if (x === "arrow_sign") {
+        circle(0, 0, R * .84, c);
+        ctx.fillStyle = "#fff"; poly([[-R * .5, -R * .16], [R * .12, -R * .16], [R * .12, -R * .42], [R * .62, 0], [R * .12, R * .42], [R * .12, R * .16], [-R * .5, R * .16]], "#fff", false);
+    }
+    ctx.shadowBlur = 0;
+    ctx.restore();
+}
+
+
 function drawObject(ctx, o, px, py, u, opt) {
     var e_6, _a, e_7, _b, e_8, _c, e_9, _d, e_10, _e, e_11, _f, e_12, _g;
     var _h, _j, _k, _l, _m, _o, _p, _q, _r, _s;
@@ -82267,6 +82955,10 @@ function drawObject(ctx, o, px, py, u, opt) {
             var isDeco = def.kind === "deco", isGlass = def.kind === "glass", isBrick = def.kind === "brick";
             var base = tc || (isBrick ? "#e9b48a" : isGlass ? "#9fe8ff" : "#5b8cff");
             var rad = Math.min(u * .09, w * .16, h * .16);
+if (o.t.indexOf("xb_") === 0) {
+                gdeExtraBlock(ctx, o.t, L, B, w, h, u, lw, def.color, o.color);
+                break;
+            }
             if (isDeco) {
                 ctx.save();
                 ctx.globalAlpha *= .7;
@@ -82772,6 +83464,11 @@ function drawObject(ctx, o, px, py, u, opt) {
             ctx.lineWidth = lw * 1.3;
             ctx.lineJoin = "round";
             ctx.lineCap = "round";
+            if (o.t.indexOf("xd_") === 0) {
+                gdeExtraDecor(ctx, o.t, c, R, W, H, u, lw, tt);
+                break;
+            }
+
             ctx.shadowColor = c;
             ctx.shadowBlur = u * .25;
             var poly = function (pts, close) {
@@ -100447,7 +101144,8 @@ var CAT_LABEL = {
     triggers: ["Trigger", "Triggers"],
     groups: ["Gruppi", "Groups"],
     fx: ["Effetti", "Effects"],
-    items: ["Oggetti", "Items"]
+    items: ["Oggetti", "Items"],
+    extras: ["Extra", "Extras"]
 };
 function ObjThumb(_a) {
     var t = _a.t, _b = _a.size, size = _b === void 0 ? 46 : _b;
