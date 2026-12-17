@@ -406,6 +406,7 @@
 <meta name="description" content="Geometry Dash nel browser: 30 livelli + 2 demon, 9 modalità, portali, orb, pad, icon kit e level editor con livelli online.">
 <title>Geometry Dash Web — Livelli, Icon Kit &amp; Editor</title>
 <style>html,body{margin:0;min-height:100%;background:#0b0e14;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}canvas{-ms-touch-action:none;touch-action:none}button{-webkit-tap-highlight-color:transparent}</style>
+<link rel="stylesheet" href="christmas-theme.css?v=2">
 <style id="gd-legacy-css">
 /* Fallback per browser precedenti a Chrome 49/Safari 9.1. */
 @supports not (inset: 0px) {
@@ -82406,7 +82407,7 @@ function spriteOf(ctx, o, def, u, W, H) {
         map = new Map();
         GD_SPRITES.set(ctx, map);
     }
-    var key = def.kind + "|" + o.t + "|" + (o.color || "") + "|" + (o.color2 || "") + "|" + Math.round(W * 2) / 2 + "x" + Math.round(H * 2) / 2 + "|" + Math.round(u * 2) / 2;
+    var key = def.kind + "|" + o.t + "|" + (o.color || "") + "|" + (o.color2 || "") + "|" + Math.round(W * 2) / 2 + "x" + Math.round(H * 2) / 2 + "|" + Math.round(u * 2) / 2 + "|" + (window.__gdXmasKey ? window.__gdXmasKey(o) : "");
     var hit = map.get(key);
     if (hit)
         return hit;
@@ -83215,6 +83216,7 @@ if (o.t.indexOf("xb_") === 0) {
                 }
                 ctx.stroke();
             }
+            if (window.__gdXmasBlock) window.__gdXmasBlock(ctx, o, def, L, B - h, w, h, u, lw, dw, dh, isGlass, isDeco, isBrick);
             break;
         }
         case "slope": {
@@ -108191,5 +108193,6 @@ try { req("66"); } catch (e) {
 }
 })();
 </script>
+<script src="christmas-theme.js?v=2"></script>
 </body>
 </html>

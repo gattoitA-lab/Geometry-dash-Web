@@ -1,0 +1,307 @@
+/* Tema natalizio Geometry Dash Web - attivo solo con html.gd-xmas */
+html.gd-xmas {
+  color-scheme: dark;
+}
+html.gd-xmas body {
+  background: #06110d;
+}
+html.gd-xmas *::selection {
+  background: rgba(255, 209, 102, .35);
+  color: #fff7e6;
+}
+
+/* Sfondo delle schermate */
+html.gd-xmas .gd-grid-bg {
+  background-color: #06130e !important;
+  background-image:
+    radial-gradient(circle at 12% 4%, rgba(255, 209, 102, .18), transparent 34%),
+    radial-gradient(circle at 88% 8%, rgba(255, 82, 82, .20), transparent 38%),
+    radial-gradient(circle at 50% 112%, rgba(0, 190, 110, .22), transparent 46%),
+    linear-gradient(rgba(255, 214, 140, .075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 214, 140, .075) 1px, transparent 1px) !important;
+  background-size: auto, auto, auto, 48px 48px, 48px 48px !important;
+}
+html.gd-xmas .gd-scanlines {
+  background: repeating-linear-gradient(0deg, rgba(255, 209, 102, .07), rgba(255, 209, 102, .07) 1px, transparent 1px, transparent 4px) !important;
+  opacity: .45 !important;
+}
+
+/* Barra superiore */
+html.gd-xmas [data-testid="top-bar"] {
+  background: linear-gradient(180deg, rgba(68, 12, 16, .52), rgba(6, 19, 14, 0));
+  border-bottom: 1px solid rgba(255, 209, 102, .18);
+}
+html.gd-xmas [data-testid="top-bar-logo"] {
+  color: #fff4d6 !important;
+  text-shadow: 0 0 18px rgba(255, 209, 102, .35);
+}
+html.gd-xmas [data-testid="top-bar-logo"] span {
+  color: #ffd166 !important;
+}
+html.gd-xmas [data-testid="top-bar-logo"]::after {
+  content: " 🎅";
+  font-size: .8em;
+  filter: drop-shadow(0 0 4px rgba(255, 209, 102, .5));
+}
+html.gd-xmas [data-testid="top-bar"] button {
+  background-color: rgba(44, 12, 16, .68) !important;
+  border-color: rgba(255, 209, 102, .38) !important;
+  color: #fff4d6 !important;
+}
+html.gd-xmas [data-testid="top-bar"] button:hover {
+  border-color: #ffd166 !important;
+}
+html.gd-xmas [data-testid="top-bar"] > div > div {
+  border-color: rgba(255, 209, 102, .3) !important;
+  background-color: rgba(24, 14, 12, .55) !important;
+}
+
+/* Colori principali: oro e rosso caramella */
+html.gd-xmas [class*="text-[#00f0ff]"],
+html.gd-xmas [class*="text-[#00ff66]"],
+html.gd-xmas [class*="text-[#ffe600]"] {
+  color: #ffd166 !important;
+}
+html.gd-xmas [class*="text-[#ff44bb]"] {
+  color: #ff8b8b !important;
+}
+html.gd-xmas [class*="hover:text-[#00ff66]"]:hover {
+  color: #ffd166 !important;
+}
+html.gd-xmas [class*="border-[#ff44bb]"] {
+  border-color: #ffd166 !important;
+}
+html.gd-xmas [class*="bg-[#ff44bb]"] {
+  background-color: rgba(225, 54, 74, .22) !important;
+}
+html.gd-xmas [class*="bg-[#1a2234]"] {
+  background: linear-gradient(145deg, #7a1a22, #3d0b11) !important;
+}
+
+/* Pulsanti e schede */
+html.gd-xmas [class*="bg-[#121824]"] {
+  background: linear-gradient(145deg, rgba(70, 18, 24, .88), rgba(9, 40, 25, .90)) !important;
+  border-color: rgba(255, 209, 102, .32) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 10px 30px rgba(0, 0, 0, .35);
+}
+html.gd-xmas [class*="bg-[#0b0e14]"],
+html.gd-xmas [class*="bg-[#101522]"] {
+  background-color: #07130e !important;
+}
+html.gd-xmas [class*="bg-black/40"],
+html.gd-xmas [class*="bg-black/30"],
+html.gd-xmas [class*="bg-black/20"] {
+  background-color: rgba(22, 14, 12, .58) !important;
+}
+html.gd-xmas [class*="border-white/10"],
+html.gd-xmas [class*="border-white/15"],
+html.gd-xmas [class*="border-white/20"],
+html.gd-xmas [class*="border-white/25"] {
+  border-color: rgba(255, 209, 102, .24) !important;
+}
+html.gd-xmas [class*="bg-[#00ff66]"] {
+  background: linear-gradient(145deg, #e8443a, #8e141c) !important;
+  border-color: rgba(255, 209, 102, .72) !important;
+  color: #fff7e6 !important;
+  box-shadow: 0 0 28px rgba(255, 82, 82, .35), inset 0 1px 0 rgba(255, 255, 255, .3) !important;
+}
+html.gd-xmas a[data-testid="home-play-button"] {
+  position: relative;
+  border-color: rgba(255, 209, 102, .72) !important;
+}
+html.gd-xmas a[data-testid="home-play-button"]::after {
+  content: "🎅";
+  position: absolute;
+  top: -14px;
+  right: -10px;
+  font-size: 28px;
+  line-height: 1;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5));
+  pointer-events: none;
+}
+html.gd-xmas [data-testid="home-title"] {
+  color: #fff7e6;
+  text-shadow: 0 0 28px rgba(255, 209, 102, .22), 0 4px 0 rgba(80, 10, 16, .6);
+}
+html.gd-xmas [data-testid="levels-page"] main > div > button:not([data-testid="levels-prev-button"]):not([data-testid="levels-next-button"]) {
+  border-color: rgba(255, 209, 102, .55) !important;
+  box-shadow: 0 0 28px rgba(255, 82, 82, .28), 0 8px 0 rgba(0, 0, 0, .25) !important;
+}
+html.gd-xmas .gd-btn {
+  border-color: rgba(255, 209, 102, .4) !important;
+  border-bottom-color: rgba(0, 0, 0, .45) !important;
+}
+
+/* Finestra impostazioni */
+html.gd-xmas .gds-panel {
+  border-color: rgba(255, 209, 102, .5) !important;
+  background: linear-gradient(160deg, #2a1015, #0d1f16 60%, #1b0d10) !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .65), 0 0 42px rgba(255, 209, 102, .12) !important;
+}
+html.gd-xmas .gds-title span,
+html.gd-xmas .gds-sec h3 {
+  color: #ffd166 !important;
+}
+html.gd-xmas .gds-sec {
+  border-color: rgba(255, 209, 102, .18) !important;
+}
+html.gd-xmas .gds-key {
+  border-color: rgba(255, 209, 102, .5) !important;
+  background: rgba(255, 209, 102, .12) !important;
+  color: #ffe8b8 !important;
+}
+html.gd-xmas .gds-key.gds-listening {
+  border-color: #ff6b6b !important;
+  color: #ffb3b3 !important;
+  background: rgba(255, 82, 82, .15) !important;
+}
+
+/* Banner nella home */
+.gd-xmas-banner {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: calc(100% - 2rem);
+  max-width: 72rem;
+  margin: 0 auto 6px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 209, 102, .5);
+  background: linear-gradient(100deg, rgba(126, 20, 28, .92), rgba(12, 75, 43, .92));
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .18);
+  color: #fff7e6;
+  text-align: center;
+  pointer-events: none;
+}
+.gd-xmas-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.25;
+}
+.gd-xmas-banner-text strong {
+  font-family: "Space Grotesk Variable", "Outfit Variable", Arial, sans-serif;
+  font-size: 16px;
+  letter-spacing: .02em;
+}
+.gd-xmas-banner-text span {
+  font-size: 11px;
+  color: #ffe8b8;
+  opacity: .88;
+}
+.gd-xmas-banner-orn {
+  font-size: 24px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4));
+}
+
+/* Livello neve e decorazioni */
+.gd-xmas-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gd-xmas-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.gd-xmas-frame {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(255, 209, 102, .20);
+  box-shadow: inset 0 0 90px rgba(255, 82, 82, .08);
+}
+.gd-xmas-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background-image:
+    radial-gradient(circle at 7px 7px, #ff5252 0 3px, transparent 3.6px),
+    radial-gradient(circle at 21px 7px, #ffd166 0 3px, transparent 3.6px),
+    radial-gradient(circle at 35px 7px, #4ade80 0 3px, transparent 3.6px);
+  background-size: 42px 16px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 0 7px rgba(255, 209, 102, .75));
+  opacity: .9;
+}
+.gd-xmas-corner {
+  position: absolute;
+  font-size: 38px;
+  line-height: 1;
+  opacity: .85;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .5));
+}
+.gd-xmas-tl { top: 20px; left: 12px; }
+.gd-xmas-tr { top: 20px; right: 12px; }
+.gd-xmas-bl { bottom: 14px; left: 12px; }
+.gd-xmas-br { bottom: 14px; right: 12px; }
+.gd-xmas-badge {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 209, 102, .42);
+  background: rgba(10, 35, 22, .82);
+  color: #fff4d6;
+  font: 600 11px/1.2 "Space Grotesk Variable", Arial, sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity .25s ease;
+}
+.gd-xmas-badge b {
+  color: #ffd166;
+}
+html.gd-xmas-playing .gd-xmas-badge {
+  opacity: 0;
+}
+html.gd-xmas-playing .gd-xmas-corner {
+  opacity: .35;
+}
+
+@media (max-width: 640px) {
+  .gd-xmas-banner {
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 13px;
+  }
+  .gd-xmas-banner-text strong {
+    font-size: 13px;
+  }
+  .gd-xmas-banner-text span {
+    font-size: 10px;
+  }
+  .gd-xmas-banner-orn {
+    font-size: 19px;
+  }
+  .gd-xmas-corner {
+    font-size: 26px;
+  }
+  .gd-xmas-tl { top: 16px; left: 6px; }
+  .gd-xmas-tr { top: 16px; right: 6px; }
+  .gd-xmas-badge {
+    bottom: 6px;
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+}
