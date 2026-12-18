@@ -1757,7 +1757,7 @@ if (typeof module !== "undefined")
             var o = { method: init.method || "GET", headers: headers, body: init.body };
             var method = String(o.method).toUpperCase();
             var retryable = method === "GET" || /^\/api\/auth\/(login|register|me)(\?|$)/.test(url);
-            var tries = retryable ? 4 : 1;
+            var tries = retryable ? 6 : 1;
             var attempt = 0;
             var retry = function (err) {
                 if (attempt + 1 >= tries)
@@ -105550,7 +105550,7 @@ var __values = (this && this.__values) || function(o) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.lobbyApi = exports.MP = void 0;
 var __GD52__1 = require("52");
-var J = function (m, p, b) { return fetch("/api" + p, { method: m, headers: { "Content-Type": "application/json" }, body: b === undefined ? undefined : JSON.stringify(b) }).then(function (r) { return r.json().then(function (j) { return ({ ok: r.ok, j: j }); }).catch(function () { return ({ ok: r.ok, j: null }); }); }); };
+var J = function (m, p, b) { return fetch("/api" + p, { method: m, headers: { "Content-Type": "application/json" }, body: b === undefined ? undefined : JSON.stringify(b) }).then(function (r) { return r.json().then(function (j) { return ({ ok: r.ok, j: j }); }).catch(function () { return ({ ok: r.ok, j: null }); }); }).catch(function () { return ({ ok: false, j: null, net: true }); }); };
 var MP = (function () {
     function MP(o) {
         this.code = o.code;
@@ -105709,7 +105709,7 @@ var MP = (function () {
         this.dead = true;
         if (this.shared)
             J("POST", "/lobbies/".concat(this.code, "/death"), {}).then(function (r) { if (r.ok)
-                _this.ingest(r.j); });
+                _this.ingest(r.j); }).catch(function () { });
     };
     MP.prototype.onRespawn = function () { if (this.turns && !this.shared && !this.passive)
         this.att++; };
@@ -105824,7 +105824,7 @@ var MP = (function () {
         }
         ctx.restore();
     };
-    MP.prototype.leave = function () { J("POST", "/lobbies/".concat(this.code, "/leave"), {}); };
+    MP.prototype.leave = function () { J("POST", "/lobbies/".concat(this.code, "/leave"), {}).catch(function () { }); };
     return MP;
 }());
 exports.MP = MP;

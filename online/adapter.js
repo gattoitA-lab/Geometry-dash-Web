@@ -9,7 +9,10 @@ const CORS = {
 const lobbies = Object.create(null);
 const OPTS = ["normal", "collision", "shared_death", "turns"];
 let cachedState = null;
+let stateReady = false;
+let stateTime = 0;
 let saveChain = Promise.resolve();
+var STATE_TTL = 2000;
 
 function responseJson(status, obj) {
   return new Response(JSON.stringify(obj), {
@@ -36,20 +39,29 @@ function makeToken() {
 }
 function now() { return Date.now(); }
 
-async function loadState(env) {
-  if (!env.FILES) return cachedState;
+async function loadState(env, fresh) {
+  if (!env.FILES) { stateReady = true; return cachedState; }
+  var t = now();
+  if (!fresh && stateReady && cachedState && t - stateTime < STATE_TTL) return cachedState;
   try {
-    var obj = await env.FILES.get("state.json");
-    if (!obj) { cachedState = null; return null; }
+    var obj;
+    try { obj = await env.FILES.get("state.json"); }
+    catch (e1) { obj = await env.FILES.get("state.json"); }
+    if (!obj) { cachedState = null; stateReady = true; stateTime = t; return null; }
     cachedState = JSON.parse(await obj.text());
+    stateReady = true;
+    stateTime = now();
     return cachedState;
   } catch (e) {
+    if (stateReady && cachedState) { stateTime = now(); return cachedState; }
     console.error("Lettura archivio fallita:", e && e.message);
     throw e;
   }
 }
 
 function persist(env, ctx) {
+  stateReady = true;
+  stateTime = now();
   if (!env.FILES) return saveChain;
   var snapshot = JSON.stringify(cachedState);
   saveChain = saveChain.then(function () {
@@ -420,7 +432,17 @@ const worker = {
           headers: { "Location": "https://gattoita-lab.github.io/Geometry-dash-Web/" }
         }));
       }
-      var state = await loadState(env);
+      if (path === "/ping" || path === "/api") {
+        return withCors(responseJson(200, {
+          ok: true,
+          name: "geometry-dash-server",
+          storage: env.FILES ? "r2" : "memory",
+          users: cachedState && cachedState.users ? Object.keys(cachedState.users).length : 0,
+          levels: cachedState && cachedState.levels ? cachedState.levels.length : 0
+        }));
+      }
+      var fresh = request.method !== "GET" && request.method !== "HEAD" && path.indexOf("/api/lobbies") !== 0;
+      var state = await loadState(env, fresh);
       var hadState = !!state;
       var dirtyState = false;
       var token = /^Bearer (\S+)$/.exec(request.headers.get("authorization") || "");
@@ -432,6 +454,8 @@ const worker = {
         save: function (db) {
           state = db;
           cachedState = db;
+          stateReady = true;
+          stateTime = now();
           dirtyState = true;
           persist(env, ctx);
         },
@@ -467,19 +491,12 @@ const worker = {
       var db = core.getDb();
       state = db;
       cachedState = db;
+      stateReady = true;
+      stateTime = now();
       state.tokens = state.tokens || {};
       if (!hadState) { dirtyState = true; persist(env, ctx); }
       var u = uid && state.users[uid] ? state.users[uid] : null;
 
-      if (path === "/ping" || path === "/api") {
-        return withCors(responseJson(200, {
-          ok: true,
-          name: "geometry-dash-server",
-          storage: env.FILES ? "r2" : "memory",
-          users: Object.keys(state.users || {}).length,
-          levels: (state.levels || []).length
-        }));
-      }
       if (path.indexOf("/api/") !== 0) {
         return withCors(responseJson(404, { detail: "Not found" }));
       }
